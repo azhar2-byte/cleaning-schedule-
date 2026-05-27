@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Duty Schedule</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --border: #e2e2dc;
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --text-faint: #a0a0a0;
+    --accent: #2563eb;
+    --fnb-bg: #fffbeb;
+    --fnb-text: #92400e;
+    --fnb-border: #fde68a;
+    --sweep: #0ea5e9;
+    --mop: #7c3aed;
+    --wipe: #059669;
+    --boystoilet: #2563eb;
+    --girlstoilet: #db2777;
+    --trash: #d97706;
+    --pantry: #dc2626;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub   { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .tab-group {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .tab-btn {
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-muted);
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active { background: var(--accent); color: #fff; }
+
+  .regen-btn {
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  .regen-btn:hover { opacity: 0.88; }
+
+  /* Main */
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  /* Students Section */
+  .students-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .students-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .students-header:hover { background: #fafafa; }
+
+  .students-header-left { display: flex; align-items: center; gap: 10px; }
+  .students-header-title { font-size: 14px; font-weight: 600; }
+  .students-header-sub   { font-size: 12px; color: var(--text-faint); }
+
+  .chevron {
+    width: 18px; height: 18px;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .students-body { padding: 16px 18px; }
+
+  .students-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-faint);
+    margin-bottom: 10px;
+  }
+
+  .students-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .student-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .student-row.is-fnb {
+    background: var(--fnb-bg);
+    border-color: var(--fnb-border);
+  }
+
+  .student-row-left { display: flex; align-items: center; gap: 8px; }
+
+  .student-name { font-size: 13px; font-weight: 500; }
+
+  .fnb-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: #fef3c7;
+    color: var(--fnb-text);
+    border: 1px solid var(--fnb-border);
+  }
+
+  /* Toggle switch */
+  .toggle {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #d1d5db;
+    border-radius: 18px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 12px; height: 12px;
+    left: 3px; top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+
+  .toggle input:checked + .toggle-slider { background: #f59e0b; }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(14px); }
+
+  .students-info {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-faint);
+    padding: 8px 12px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Table */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: auto;
+  }
+
+  table { width: 100%; border-collapse: collapse; min-width: 620px; }
+
+  thead th {
+    padding: 12px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    background: #fafafa;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th:first-child { text-align: left; }
+
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #fafafa; }
+
+  tbody td {
+    padding: 11px 14px;
+    vertical-align: middle;
+    border-right: 1px solid var(--border);
+  }
+  tbody td:last-child { border-right: none; }
+
+  .duty-label { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
+  .duty-count { font-size: 11px; color: var(--text-faint); font-weight: 400; margin-left: 4px; }
+
+  .cell-names { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+
+  .name-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Person view */
+  .person-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .person-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .person-name { font-size: 14px; font-weight: 700; }
+  .person-meta { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+  .person-count { font-size: 22px; font-weight: 700; color: var(--text-muted); line-height: 1; }
+
+  .person-bar-track { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 12px; }
+  .person-bar-fill  { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.4s ease; }
+
+  .person-duties { display: flex; flex-direction: column; gap: 5px; }
+
+  .person-duty-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+
+  .person-duty-name { font-weight: 600; }
+  .person-duty-day  { font-size: 11px; color: var(--text-faint); }
+  .no-duties        { font-size: 12px; color: var(--text-faint); font-style: italic; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-faint);
+    margin: 20px 0 10px;
+  }
+
+  @media (max-width: 500px) {
+    header { padding: 12px 14px; }
+    .header-title { font-size: 15px; }
+    .tab-btn, .regen-btn { padding: 6px 11px; font-size: 12px; }
+    .students-list { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="header-title">Weekly Duty Schedule</div>
+      <div class="header-sub">11 duties per day &middot; <span id="total-count">21</span> students</div>
+    </div>
+    <div class="header-actions">
+      <div class="tab-group">
+        <button class="tab-btn active" id="tab-day"    onclick="setView('day')">By Day</button>
+        <button class="tab-btn"        id="tab-person" onclick="setView('person')">By Person</button>
+      </div>
+      <button class="regen-btn" onclick="regenerate()">Regenerate</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Students Management -->
+  <div class="students-section">
+    <div class="students-header" onclick="toggleStudents()">
+      <div class="students-header-left">
+        <div>
+          <div class="students-header-title">Students</div>
+        </div>
+      </div>
+      <svg class="chevron" id="students-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 8l5 5 5-5"/>
+      </svg>
+    </div>
+    <div class="students-body" id="students-body" style="display:none">
+      <div id="students-content"></div>
+
+    </div>
+  </div>
+
+  <!-- Schedule views -->
+  <div id="view-day"></div>
+  <div id="view-person" style="display:none"></div>
+</main>
+
+<script>
+let BOYS  = ["Nigel","Azman","Joshua","Mohonad","John","Azhar","Lian-Uk","David","Yaw Han"];
+let GIRLS = ["Siti","Junis","Shyee","Nusrat","Ruby","Zaliha","Natali","Tuha","Falak","Kayla","Huria","Aziza"];
+let FNB   = new Set(["Siti","Junis","Ruby","Zaliha"]);
+
+const DAYS  = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const SDAYS = ["Mon","Tue","Wed","Thu","Fri"];
+
+const DUTY_DEFS = [
+  { id:"sweep1",      label:"Sweep",        group:"sweep" },
+  { id:"sweep2",      label:"Sweep",        group:"sweep" },
+  { id:"mop1",        label:"Mop",          group:"mop" },
+  { id:"mop2",        label:"Mop",          group:"mop" },
+  { id:"wipe1",       label:"Wipe",         group:"wipe" },
+  { id:"wipe2",       label:"Wipe",         group:"wipe" },
+  { id:"boystoilet",  label:"Boys Toilet",  group:"boystoilet", boyOnly:true },
+  { id:"girlstoilet", label:"Girls Toilet", group:"girlstoilet", girlOnly:true },
+  { id:"trash",       label:"Trash",        group:"trash" },
+  { id:"pantry1",     label:"Pantry",       group:"pantry" },
+  { id:"pantry2",     label:"Pantry",       group:"pantry" },
+];
+
+const GROUPS = [
+  { label:"Sweep",        ids:["sweep1","sweep2"],   group:"sweep" },
+  { label:"Mop",          ids:["mop1","mop2"],       group:"mop" },
+  { label:"Wipe",         ids:["wipe1","wipe2"],     group:"wipe" },
+  { label:"Boys Toilet",  ids:["boystoilet"],        group:"boystoilet" },
+  { label:"Girls Toilet", ids:["girlstoilet"],       group:"girlstoilet" },
+  { label:"Trash",        ids:["trash"],             group:"trash" },
+  { label:"Pantry",       ids:["pantry1","pantry2"], group:"pantry" },
+];
+
+const COLORS = {
+  sweep:"#0ea5e9", mop:"#7c3aed", wipe:"#059669",
+  boystoilet:"#2563eb", girlstoilet:"#db2777",
+  trash:"#d97706", pantry:"#dc2626"
+};
+
+function ALL(){ return [...BOYS, ...GIRLS]; }
+function isBoy(n){ return BOYS.includes(n); }
+function getGroup(id){
+  if(id.startsWith("sweep")) return "sweep";
+  if(id.startsWith("mop"))   return "mop";
+  if(id.startsWith("wipe"))  return "wipe";
+  if(id==="boystoilet")      return "boystoilet";
+  if(id==="girlstoilet")     return "girlstoilet";
+  if(id==="trash")           return "trash";
+  return "pantry";
+}
+
+/* ── Roster generation ── */
+function generateRoster(){
+  const all = ALL();
+  const counts = {};
+  all.forEach(p => counts[p] = 0);
+  const roster = {};
+
+  for(const day of DAYS){
+    const isFNBDay = day==="Tuesday"||day==="Wednesday";
+    const assigned = new Set();
+    const dr = {};
+
+    function pickLeast(pool){
+      if(!pool.length) return null;
+      const sorted = [...pool].sort((a,b)=>counts[a]-counts[b]);
+      const min = counts[sorted[0]];
+      const tied = sorted.filter(p=>counts[p]===min);
+      return tied[Math.floor(Math.random()*tied.length)];
+    }
+
+    function avail(extraFilter){
+      return all.filter(p=>{
+        if(assigned.has(p)) return false;
+        if(isFNBDay && FNB.has(p)) return false;
+        if(extraFilter) return extraFilter(p);
+        return true;
+      });
+    }
+
+    const bt = pickLeast(avail(isBoy));
+    if(bt){ dr["boystoilet"]=bt; assigned.add(bt); counts[bt]++; }
+
+    const gt = pickLeast(avail(p=>!isBoy(p)));
+    if(gt){ dr["girlstoilet"]=gt; assigned.add(gt); counts[gt]++; }
+
+    for(const d of ["sweep1","sweep2","mop1","mop2","wipe1","wipe2","trash","pantry1","pantry2"]){
+      const p = pickLeast(avail());
+      if(p){ dr[d]=p; assigned.add(p); counts[p]++; }
+    }
+
+    roster[day]=dr;
+  }
+  return roster;
+}
+
+let roster = generateRoster();
+let currentView = "day";
+let studentsOpen = false;
+
+/* ── Students panel ── */
+function toggleStudents(){
+  studentsOpen = !studentsOpen;
+  document.getElementById("students-body").style.display = studentsOpen ? "" : "none";
+  document.getElementById("students-chevron").classList.toggle("open", studentsOpen);
+}
+
+function renderStudents(){
+  const all = ALL();
+  document.getElementById("total-count").textContent = all.length;
+
+  const makeList = (people, label) => {
+    const rows = people.map(p => {
+      const hasSkill = FNB.has(p); // FNB set = has skill class = skip Tue/Wed
+      return `
+        <div class="student-row ${hasSkill?"is-fnb":""}" id="row-${p.replace(/\s+/g,"-")}">
+          <div class="student-row-left">
+            <span class="student-name">${p}</span>
+            ${hasSkill ? `<span class="fnb-badge">Skill Class</span>` : ""}
+          </div>
+          <label class="toggle" title="Has skill class on Tue & Wed">
+            <input type="checkbox" ${hasSkill?"checked":""} onchange="toggleFNB('${p}', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>`;
+    }).join("");
+    return `<div class="students-group-label">${label}</div><div class="students-list">${rows}</div>`;
+  };
+
+  document.getElementById("students-content").innerHTML =
+    makeList(BOYS, "Boys") + makeList(GIRLS, "Girls");
+}
+
+function toggleFNB(name, checked){
+  if(checked) FNB.add(name);
+  else FNB.delete(name);
+  // re-render the row styling
+  const rowId = "row-" + name.replace(/\s+/g,"-");
+  const row = document.getElementById(rowId);
+  if(row){
+    row.classList.toggle("is-fnb", checked);
+    // update badge
+    const left = row.querySelector(".student-row-left");
+    const existing = left.querySelector(".fnb-badge");
+    if(checked && !existing){
+      const badge = document.createElement("span");
+      badge.className = "fnb-badge";
+      badge.textContent = "Skill Class";
+      left.appendChild(badge);
+    } else if(!checked && existing){
+      existing.remove();
+    }
+  }
+  // regenerate schedule with new FNB set
+  roster = generateRoster();
+  render();
+}
+
+/* ── View switching ── */
+function setView(v){
+  currentView = v;
+  document.getElementById("tab-day").classList.toggle("active", v==="day");
+  document.getElementById("tab-person").classList.toggle("active", v==="person");
+  document.getElementById("view-day").style.display    = v==="day"    ? "" : "none";
+  document.getElementById("view-person").style.display = v==="person" ? "" : "none";
+}
+
+function regenerate(){
+  roster = generateRoster();
+  render();
+}
+
+function render(){
+  renderDay();
+  renderPerson();
+}
+
+/* ── Day table ── */
+function renderDay(){
+  let h = `
+    <div class="legend">
+      ${Object.entries(COLORS).map(([g,col])=>`
+        <div class="legend-item">
+          <div class="legend-dot" style="background:${col}"></div>
+          <span>${GROUPS.find(x=>x.group===g).label}</span>
+        </div>`).join("")}
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th style="text-align:left">Duty</th>
+        ${DAYS.map((d,i)=>`<th>${SDAYS[i]}</th>`).join("")}
+      </tr></thead>
+      <tbody>`;
+
+  GROUPS.forEach(({label,ids,group})=>{
+    const col = COLORS[group];
+    h += `<tr>
+      <td>
+        <span class="duty-label">${label}</span>
+        ${ids.length>1?`<span class="duty-count">×${ids.length}</span>`:""}
+      </td>
+      ${DAYS.map(day=>{
+        const people = ids.map(id=>roster[day]?.[id]).filter(Boolean);
+        return `<td><div class="cell-names">${
+          people.map(p=>`<span class="name-chip" style="background:${col}18;color:${col};border:1px solid ${col}30">${p}</span>`).join("")
+        }</div></td>`;
+      }).join("")}
+    </tr>`;
+  });
+
+  h += `</tbody></table></div>`;
+  document.getElementById("view-day").innerHTML = h;
+}
+
+/* ── Person cards ── */
+function renderPerson(){
+  const all = ALL();
+  const summary = {};
+  all.forEach(p=>summary[p]=[]);
+  DAYS.forEach(day=>{
+    Object.entries(roster[day]||{}).forEach(([id,person])=>{
+      if(summary[person]) summary[person].push({day, label:DUTY_DEFS.find(d=>d.id===id).label, group:getGroup(id)});
+    });
+  });
+
+  const counts = {};
+  all.forEach(p=>counts[p]=summary[p].length);
+  const max = Math.max(...Object.values(counts));
+  const min = Math.min(...Object.values(counts));
+
+  let h = `<div style="font-size:12px;color:var(--text-faint);margin-bottom:16px">
+    Duty range this week: <strong>${min}&ndash;${max}</strong> per student
+  </div>`;
+
+  const card = (p) => {
+    const duties = summary[p];
+    const count  = counts[p];
+    const barW   = max>0 ? Math.round((count/max)*100) : 0;
+    const rows   = duties.length===0
+      ? `<div class="no-duties">No duties this week</div>`
+      : duties.map(d=>`
+          <div class="person-duty-row" style="background:${COLORS[d.group]}12">
+            <span class="person-duty-name" style="color:${COLORS[d.group]}">${d.label}</span>
+            <span class="person-duty-day">${d.day.slice(0,3)}</span>
+          </div>`).join("");
+    return `
+      <div class="person-card">
+        <div class="person-header">
+          <div>
+            <div class="person-name">${p}</div>
+            <div class="person-meta">${isBoy(p)?"Boy":"Girl"}${FNB.has(p)?" &middot; Skill Class":""}</div>
+          </div>
+          <div class="person-count">${count}</div>
+        </div>
+        <div class="person-bar-track"><div class="person-bar-fill" style="width:${barW}%"></div></div>
+        <div class="person-duties">${rows}</div>
+      </div>`;
+  };
+
+  h += `<div class="section-label">Boys</div><div class="person-grid">${BOYS.map(card).join("")}</div>`;
+  h += `<div class="section-label">Girls</div><div class="person-grid">${GIRLS.map(card).join("")}</div>`;
+
+  document.getElementById("view-person").innerHTML = h;
+}
+
+// Init
+renderStudents();
+render();
+</script>
+</body>
+      </html>
